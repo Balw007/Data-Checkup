@@ -1,6 +1,17 @@
-# DataCheckup
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="DataCheckup" width="440">
+  </picture>
+</p>
 
-**Know what's in your data, and what's wrong with it.**
+<p align="center"><b>Know what's in your data, and what's wrong with it.</b></p>
+
+<p align="center">
+  <a href="https://github.com/Balw007/Data-Checkup/actions/workflows/tests.yml"><img src="https://github.com/Balw007/Data-Checkup/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+</p>
+
+![The results page: what to fix first, a map of every column, and each problem explained](docs/results.jpg)
 
 Upload a CSV, TSV, Excel, JSON or Parquet file and get a ranked list of problems
 in plain English, each with what to do about it. No code and no sign-up.
@@ -13,6 +24,8 @@ On the included sample it finds, among other things:
 - **city: same value written differently.** 'Delhi', 'delhi' and 'Delhi ' are counted separately.
 - **units: 1 unusual value.** The highest is 400, while most values are between 1 and 40.
 - **3 duplicate rows**, and a **shipping** column whose numbers are stored as text.
+
+![The start page, with a map showing where the problems are in the sample file](docs/start.jpg)
 
 ## What it does
 
