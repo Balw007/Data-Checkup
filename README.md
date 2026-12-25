@@ -7,6 +7,8 @@
 
 <p align="center"><b>Know what's in your data, and what's wrong with it.</b></p>
 
+<p align="center"><a href="https://data-checkup.onrender.com"><b>Try the live demo</b></a><br>It runs on a free server, so the first visit can take a minute. Don't upload confidential files.</p>
+
 <p align="center">
   <a href="https://github.com/Balw007/Data-Checkup/actions/workflows/tests.yml"><img src="https://github.com/Balw007/Data-Checkup/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
 </p>
