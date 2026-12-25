@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Find what is wrong in your table. Upload it and get a ranked list of problems in plain English.">
+<meta name="author" content="Balwinder Singh">
+<meta name="color-scheme" content="dark">
+<title>DataCheckup</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="vendor/plotly-cartesian.min.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+  <div class="brand"><img src="favicon.svg" width="28" height="28" alt=""> DataCheckup</div>
+  <div class="topbar-actions" id="topbarActions" hidden>
+    <select id="sheetSelect" aria-label="Excel sheet" hidden></select>
+    <button id="newDatasetBtn" class="btn btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M9 15h6" /><path d="M12 18v-6" /></svg>New file</button>
+    <button id="deleteDataBtn" class="btn btn-danger" aria-label="Delete my data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg><span>Delete<span class="wide-only"> my data</span></span></button>
+  </div>
+  </div>
+</header>
+
+<main>
+  <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+  <div id="statusLine" class="status-line" role="status"></div>
+
+  <!-- Screen 1: Upload -->
+  <section id="screenUpload">
+    <div class="intro">
+      <div>
+        <h1>Find what is wrong in your table.</h1>
+        <p class="lead">Upload a table. Get its problems in plain English, most important first.</p>
+
+        <div id="deletedNotice" class="success-banner" role="status" hidden></div>
+
+        <div id="dropzone" class="dropzone panel">
+          <input type="file" id="fileInput" accept=".csv,.tsv,.xlsx,.json,.parquet" aria-label="Choose a data file" hidden>
+          <p>Drop a CSV, TSV, Excel, JSON or Parquet file here, or choose one.</p>
+          <div class="drop-actions">
+            <button id="browseBtn" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>Choose a file</button>
+            <button id="sampleBtn" class="btn btn-ghost">Try the sample</button>
+          </div>
+          <p class="muted small">Up to <span id="maxUpload">5</span> MB. No sign-up.</p>
+          <span class="beam-clip" aria-hidden="true"><span class="beam"></span></span>
+        </div>
+
+        <p class="muted small privacy-note">
+          <strong>Your privacy:</strong> your file is sent to this server, which may hold it in a temporary
+          file while it uploads. It is then kept in memory for up to <span id="retention">60</span> minutes
+          and removed. It isn't saved to a database or shared. "Delete my data" removes it straight away.
+          Please don't upload confidential data to a public demo.
+        </p>
+      </div>
+
+      <figure class="plate panel" id="plate">
+        <div class="plate-head"><span>sample_sales.csv</span><span>243 rows, 10 columns</span></div>
+        <ol class="plate-names"><li>order_id</li><li>order_date</li><li>city</li><li>category</li><li>units</li><li>unit_price</li><li>revenue</li><li>shipping</li><li>rating</li><li>currency</li></ol>
+        <div class="plate-field">
+          <svg viewBox="0 -2 400 490" preserveAspectRatio="none" role="img" aria-label="Map of the sample file showing where 6 problems sit.">
+            <defs><pattern id="rows" width="40" height="2" patternUnits="userSpaceOnUse"><rect class="row" x="3" width="34" height="1"/></pattern></defs>
+            <rect width="400" height="486" fill="url(#rows)"/>
+            <rect class="gap" x="83" y="25.5" width="34" height="3" style="--d:517ms"/><rect class="gap" x="83" y="105.5" width="34" height="3" style="--d:799ms"/><rect class="gap" x="83" y="137.5" width="34" height="3" style="--d:878ms"/><rect class="gap" x="83" y="145.5" width="34" height="3" style="--d:896ms"/><rect class="gap" x="83" y="235.5" width="34" height="3" style="--d:1086ms"/><rect class="gap" x="83" y="257.5" width="34" height="3" style="--d:1130ms"/><rect class="gap" x="83" y="269.5" width="34" height="3" style="--d:1155ms"/><rect class="gap" x="83" y="301.5" width="34" height="3" style="--d:1221ms"/><rect class="gap" x="83" y="331.5" width="34" height="3" style="--d:1286ms"/><rect class="gap" x="83" y="391.5" width="34" height="3" style="--d:1434ms"/><rect class="gap" x="83" y="405.5" width="34" height="3" style="--d:1474ms"/><rect class="gap" x="83" y="431.5" width="34" height="3" style="--d:1560ms"/><rect class="gap" x="83" y="435.5" width="34" height="3" style="--d:1576ms"/><rect class="gap" x="83" y="465.5" width="34" height="3" style="--d:1717ms"/>
+            <rect class="bad" x="83" y="1" width="34" height="3" style="--d:324ms"/><rect class="bad" x="83" y="47" width="34" height="3" style="--d:617ms"/><rect class="bad" x="83" y="53" width="34" height="3" style="--d:640ms"/><rect class="bad" x="83" y="55" width="34" height="3" style="--d:647ms"/><rect class="bad" x="83" y="65" width="34" height="3" style="--d:681ms"/><rect class="bad" x="83" y="135" width="34" height="3" style="--d:873ms"/><rect class="bad" x="83" y="147" width="34" height="3" style="--d:901ms"/><rect class="bad" x="83" y="163" width="34" height="3" style="--d:936ms"/><rect class="bad" x="83" y="203" width="34" height="3" style="--d:1021ms"/><rect class="bad" x="83" y="211" width="34" height="3" style="--d:1037ms"/><rect class="bad" x="83" y="231" width="34" height="3" style="--d:1078ms"/><rect class="bad" x="83" y="251" width="34" height="3" style="--d:1118ms"/><rect class="bad" x="83" y="267" width="34" height="3" style="--d:1151ms"/><rect class="bad" x="83" y="271" width="34" height="3" style="--d:1159ms"/><rect class="bad" x="83" y="295" width="34" height="3" style="--d:1208ms"/><rect class="bad" x="83" y="329" width="34" height="3" style="--d:1281ms"/><rect class="bad" x="83" y="349" width="34" height="3" style="--d:1327ms"/><rect class="bad" x="83" y="467" width="34" height="3" style="--d:1730ms"/>
+            <rect class="bad" x="283" y="1" width="34" height="3" style="--d:324ms"/><rect class="bad" x="283" y="21" width="34" height="3" style="--d:494ms"/><rect class="bad" x="283" y="29" width="34" height="3" style="--d:538ms"/><rect class="bad" x="283" y="43" width="34" height="3" style="--d:601ms"/><rect class="bad" x="283" y="51" width="34" height="3" style="--d:632ms"/><rect class="bad" x="283" y="101" width="34" height="3" style="--d:788ms"/><rect class="bad" x="283" y="133" width="34" height="3" style="--d:868ms"/><rect class="bad" x="283" y="171" width="34" height="3" style="--d:954ms"/><rect class="bad" x="283" y="175" width="34" height="3" style="--d:962ms"/><rect class="bad" x="283" y="191" width="34" height="3" style="--d:996ms"/><rect class="bad" x="283" y="197" width="34" height="3" style="--d:1008ms"/><rect class="bad" x="283" y="205" width="34" height="3" style="--d:1025ms"/><rect class="bad" x="283" y="243" width="34" height="3" style="--d:1102ms"/><rect class="bad" x="283" y="299" width="34" height="3" style="--d:1217ms"/><rect class="bad" x="283" y="321" width="34" height="3" style="--d:1264ms"/><rect class="bad" x="283" y="353" width="34" height="3" style="--d:1337ms"/><rect class="bad" x="283" y="355" width="34" height="3" style="--d:1341ms"/><rect class="bad" x="283" y="367" width="34" height="3" style="--d:1371ms"/><rect class="bad" x="283" y="409" width="34" height="3" style="--d:1486ms"/>
+            <rect class="gap" x="323" y="-0.5" width="34" height="3" style="--d:288ms"/><rect class="gap" x="323" y="1.5" width="34" height="3" style="--d:324ms"/><rect class="gap" x="323" y="25.5" width="34" height="3" style="--d:517ms"/><rect class="gap" x="323" y="29.5" width="34" height="3" style="--d:538ms"/><rect class="gap" x="323" y="69.5" width="34" height="3" style="--d:695ms"/><rect class="gap" x="323" y="107.5" width="34" height="3" style="--d:804ms"/><rect class="gap" x="323" y="117.5" width="34" height="3" style="--d:829ms"/><rect class="gap" x="323" y="139.5" width="34" height="3" style="--d:882ms"/><rect class="gap" x="323" y="165.5" width="34" height="3" style="--d:941ms"/><rect class="gap" x="323" y="185.5" width="34" height="3" style="--d:983ms"/><rect class="gap" x="323" y="201.5" width="34" height="3" style="--d:1017ms"/><rect class="gap" x="323" y="219.5" width="34" height="3" style="--d:1053ms"/><rect class="gap" x="323" y="221.5" width="34" height="3" style="--d:1057ms"/><rect class="gap" x="323" y="283.5" width="34" height="3" style="--d:1183ms"/><rect class="gap" x="323" y="345.5" width="34" height="3" style="--d:1318ms"/><rect class="gap" x="323" y="403.5" width="34" height="3" style="--d:1468ms"/><rect class="gap" x="323" y="425.5" width="34" height="3" style="--d:1539ms"/><rect class="gap" x="323" y="429.5" width="34" height="3" style="--d:1553ms"/><rect class="gap" x="323" y="441.5" width="34" height="3" style="--d:1599ms"/><rect class="gap" x="323" y="457.5" width="34" height="3" style="--d:1673ms"/><rect class="gap" x="323" y="461.5" width="34" height="3" style="--d:1694ms"/><rect class="gap" x="323" y="475.5" width="34" height="3" style="--d:1789ms"/>
+            <rect class="odd" x="163" y="99" width="34" height="3" style="--d:783ms"/>
+            <rect class="odd" x="243" y="99" width="34" height="3" style="--d:783ms"/>
+            <rect class="copies" x=".5" y="479.5" width="399" height="7" style="--d:1826ms"/>
+          </svg>
+          <span class="beam" aria-hidden="true"></span>
+        </div>
+        <p class="plate-count">4 to fix first, 2 to check</p>
+        <ul class="readout">
+          <li class="fix">city: same value written differently</li>
+          <li class="fix">shipping: numbers stored as text</li>
+          <li class="fix">3 duplicate rows</li>
+          <li class="fix">Empty cells in 2 columns</li>
+          <li class="check">units: 1 unusual value</li>
+          <li class="check">revenue: 1 value far from the rest</li>
+        </ul>
+        <figcaption>The sample file, made-up sales data. Marks show where the problems are.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Screen 2: Dashboard -->
+  <section id="screenDashboard" hidden>
+    <div class="results-head">
+      <div>
+        <h1 id="dashboardTitle" tabindex="-1"></h1>
+        <p id="datasetSize" class="muted"></p>
+      </div>
+      <p id="verdict"></p>
+    </div>
+
+    <dl id="statTiles" class="stats panel"></dl>
+
+    <div class="map" role="group" aria-labelledby="mapTitle">
+      <h2 id="mapTitle">Columns</h2>
+      <div class="panel"><div id="columnMap" class="map-strips"></div></div>
+      <p id="mapKey" class="map-key"></p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Results">
+      <button class="tab-btn" role="tab" id="btnFindings" aria-controls="tabFindings">Findings</button>
+      <button class="tab-btn" role="tab" id="btnQuality" aria-controls="tabQuality">Data Quality</button>
+      <button class="tab-btn" role="tab" id="btnExplore" aria-controls="tabExplore">Explore</button>
+      <button class="tab-btn" role="tab" id="btnExport" aria-controls="tabExport">Export</button>
+      <span class="tab-ink" aria-hidden="true"></span>
+    </div>
+
+    <div id="tabFindings" class="tab-panel" role="tabpanel" aria-labelledby="btnFindings" tabindex="0">
+      <div id="findings"></div>
+      <h2>First rows of your data</h2>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="First rows of your data"><table id="previewTable"></table></div>
+    </div>
+
+    <div id="tabQuality" class="tab-panel" role="tabpanel" aria-labelledby="btnQuality" tabindex="0" hidden>
+      <div class="clean-panel">
+        <h2>Clean this data</h2>
+        <p class="muted">Your values stay exactly as you uploaded them. Only the rows and columns you choose are left out.</p>
+        <div class="clean-controls">
+          <label><input type="checkbox" id="dropDuplicatesCheck"> <span id="dropDuplicatesText"></span></label>
+          <label><input type="checkbox" id="dropConstantCheck"> <span id="dropConstantText"></span></label>
+          <button id="downloadCleanedBtn" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg><span id="downloadCleanedText">Download CSV</span></button>
+        </div>
+      </div>
+
+      <div class="quality-grid">
+        <div>
+          <h2>Empty cells</h2>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Empty cells"><table id="missingTable"></table></div>
+        </div>
+        <div>
+          <h2>Unusually high or low values</h2>
+          <p class="muted">Values far outside the middle half of the column. They may be mistakes, or just rare.</p>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Unusually high or low values"><table id="outliersTable"></table></div>
+        </div>
+      </div>
+
+      <div id="mostlySameBlock" class="block" hidden>
+        <h2>Columns that are mostly one value</h2>
+        <p class="muted">These are too repetitive for the check above, so here is their full range.</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Columns that are mostly one value"><table id="mostlySameTable"></table></div>
+      </div>
+
+      <div id="constantColsBlock" class="block" hidden>
+        <h2>Columns with the same value in every row</h2>
+        <p id="constantColsList"></p>
+      </div>
+      <div id="emptyColsBlock" class="block" hidden>
+        <h2>Completely empty columns</h2>
+        <p id="emptyColsList"></p>
+      </div>
+      <div id="codesBlock" class="block" hidden>
+        <h2>Text columns that look like IDs</h2>
+        <p id="codesList"></p>
+      </div>
+    </div>
+
+    <div id="tabExplore" class="tab-panel" role="tabpanel" aria-labelledby="btnExplore" tabindex="0" hidden>
+      <h2><label for="columnSelect">Look at one column</label></h2>
+      <select id="columnSelect"></select>
+      <div id="columnPanel" aria-live="polite">
+        <div class="metric-row" id="columnMetrics"></div>
+        <p id="columnDescription"></p>
+        <p id="spaceKey" class="muted small" hidden>A dot (·) marks a space at the start or end of a value.</p>
+        <div class="explore-grid">
+          <div id="columnChart" class="chart panel"></div>
+          <div class="table-wrap" id="columnTableWrap" role="region" tabindex="0" aria-label="Most common values"><table id="columnTopValuesTable"></table></div>
+        </div>
+      </div>
+
+      <div id="correlationBlock" class="block" hidden>
+        <h2>Columns that move together</h2>
+        <p class="muted" id="correlationNote"></p>
+        <div class="pairs-grid">
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Columns that move together"><table id="topPairsTable"></table></div>
+          <div id="correlationChart" class="chart panel"></div>
+        </div>
+      </div>
+
+      <details class="block">
+        <summary>Technical details</summary>
+        <h2>Column types</h2>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Column types"><table id="typesTable"></table></div>
+        <h2>Statistics for number columns</h2>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Statistics for number columns"><table id="numericSummaryTable"></table></div>
+      </details>
+    </div>
+
+    <div id="tabExport" class="tab-panel" role="tabpanel" aria-labelledby="btnExport" tabindex="0" hidden>
+      <div class="export-panel">
+        <h2>Share the results</h2>
+        <p>Download a report as one file. It opens in any browser, so you can email it.</p>
+        <p class="muted">In the report: the findings, what to do about them, and the main statistics. It doesn't include charts.</p>
+        <button id="downloadReportBtn" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>Download report</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">Made by Balwinder Singh</footer>
+
+<noscript><p class="error-banner">DataCheckup needs JavaScript to run.</p></noscript>
+</body>
+</html>

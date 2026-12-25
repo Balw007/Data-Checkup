@@ -1,0 +1,48 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -c constraints.txt
+      - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t datacheckup .
+      - name: Start it with the memory of a small server
+        run: |
+          docker run -d --name app --memory 512m --memory-swap 512m -p 8000:8000 datacheckup
+          for i in $(seq 30); do curl -fs localhost:8000/api/health && break; sleep 1; done
+          curl -fsS localhost:8000/api/health
+      - name: Check the page and a real upload
+        run: |
+          curl -fsS localhost:8000/ | grep -q DataCheckup
+          curl -fsS -F file=@static/sample/sample_sales.csv localhost:8000/api/upload | grep -q '"findings"'
+      - name: Survive the files that need the most memory
+        run: |
+          python3 -c "print('a'); [print(f'{i:x}') for i in range(860000)]" > distinct.csv
+          python3 -c "print('a,b'); [print(f'\U0001F600{i},{\"é\" * 20}{i}') for i in range(80000)]" > emoji.csv
+          for i in 1 2 3; do
+            for f in distinct.csv emoji.csv; do
+              curl -fsS -F file=@$f localhost:8000/api/upload -o /dev/null
+            done
+          done
+          curl -fsS localhost:8000/api/health
+          test "$(docker inspect -f '{{.State.OOMKilled}} {{.RestartCount}}' app)" = "false 0"
+      - if: always()
+        run: docker logs app
