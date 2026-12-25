@@ -234,7 +234,7 @@ function showUploadScreen() {
   state.file = null;
   state.data = null;
   setBusy("");
-  document.title = "DataCheckup";
+  document.title = "DataCheckup: find problems in CSV and Excel files";
   el("topbarActions").hidden = true;
   el("screenDashboard").hidden = true;
   el("screenUpload").hidden = false;
